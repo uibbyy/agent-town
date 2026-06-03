@@ -34,6 +34,11 @@ const init = mutation({
           descriptionIndex: i % Descriptions.length,
         });
       }
+      // Schedule wallet seeding for the newly created NPC agents.
+      // Engine processes inputs within ~2.5s in live mode.
+      await ctx.scheduler.runAfter(5000, internal.ours.mutations.seedWallets.default, {
+        worldId: worldStatus.worldId,
+      });
     }
   },
 });

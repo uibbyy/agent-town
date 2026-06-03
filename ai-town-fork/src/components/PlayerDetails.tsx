@@ -64,6 +64,16 @@ export default function PlayerDetails({
     | { _id: string; createdAt: number; description: string; importance: number }[]
     | undefined;
 
+  // Find the agent for this player so we can look up their wallet.
+  const agentForPlayer = playerId
+    ? [...game.world.agents.values()].find((a) => a.playerId === playerId)
+    : undefined;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const wallet = useQuery(
+    'ours/queries/getAgentWallet:getAgentWallet' as any,
+    agentForPlayer ? { agentId: agentForPlayer.id } : 'skip',
+  ) as { agentId: string; balance: number; lastUpdated: number } | undefined;
+
   const playerDescription = playerId && game.playerDescriptions.get(playerId);
 
   const startConversation = useSendInput(engineId, 'startConversation');
@@ -236,6 +246,13 @@ export default function PlayerDetails({
         <div className="box flex-grow mt-6">
           <h2 className="bg-brown-700 text-base sm:text-lg text-center">
             {player.activity.description}
+          </h2>
+        </div>
+      )}
+      {wallet && (
+        <div className="box flex-grow mt-4">
+          <h2 className="bg-brown-700 text-base sm:text-lg text-center">
+            💰 {wallet.balance} 金币
           </h2>
         </div>
       )}

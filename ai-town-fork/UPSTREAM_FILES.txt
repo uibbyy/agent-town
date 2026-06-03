@@ -166,7 +166,7 @@
 ./src/components/PixiStaticMap.tsx
 ./src/components/PixiViewport.tsx   # EXEMPT: zoom bounds tuned for small-tile maps
 ./src/components/Player.tsx
-./src/components/PlayerDetails.tsx  # EXEMPT: zh-CN translation + click-lock fix + 过往对话/反思区块
+./src/components/PlayerDetails.tsx  # EXEMPT: zh-CN translation + click-lock fix + 过往对话/反思区块 + agent 钱包余额显示
 ./src/components/ResidentList.tsx  # EXEMPT: ours/ 新增组件（居民列表+点击定位）
 ./src/components/PositionIndicator.tsx
 ./src/components/PoweredByConvex.tsx

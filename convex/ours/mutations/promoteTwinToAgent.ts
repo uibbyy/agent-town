@@ -1,6 +1,7 @@
 import { v } from 'convex/values';
 import { mutation } from '../../_generated/server';
 import type { Id } from '../../_generated/dataModel';
+import { internal } from '../../_generated/api';
 import { insertInput } from '../../aiTown/insertInput';
 import { parseIntro } from '../lib/parseCard';
 
@@ -126,6 +127,14 @@ export default mutation({
       plan,
       description: intro,
     });
+
+    // Schedule wallet seeding after the engine has processed createAgentInline
+    // (engine runs within ~2.5s in live mode). seedWallets is idempotent —
+    // it skips agents that already have a wallet row.
+    await ctx.scheduler.runAfter(5000, internal.ours.mutations.seedWallets.default, {
+      worldId,
+    });
+
     return {
       inputId,
       worldId,

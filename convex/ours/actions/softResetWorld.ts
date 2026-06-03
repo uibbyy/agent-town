@@ -30,6 +30,7 @@ const PRESERVE: ReadonlyArray<TableNames> = [
   'retractions',
   'auditLog',
   'rateLimits',
+  'agentWallets',
   'crossBorderTransfers',
   // Persona-genned chat caches stay so re-promoted students keep their
   // existing cost/idempotency records. Not strictly required.

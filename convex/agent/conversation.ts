@@ -245,13 +245,20 @@ export async function leaveConversationMessage(
 
 function agentPrompts(
   otherPlayer: { name: string },
-  agent: { identity: string; plan: string } | null,
-  otherAgent: { identity: string; plan: string } | null,
+  agent: { identity: string; plan: string; balance?: number } | null,
+  otherAgent: { identity: string; plan: string; balance?: number } | null,
 ): string[] {
   const prompt = [];
   if (agent) {
     prompt.push(`About you: ${agent.identity}`);
     prompt.push(`Your goals for the conversation: ${agent.plan}`);
+    if (agent.balance !== undefined) {
+      // Prepend wallet status BEFORE identity so it frames the persona.
+      // The directive to talk about money must land before the personality
+      // description, otherwise rich persona detail crowds it out.
+      prompt.unshift(`💰 你目前持有 ${agent.balance} 个金币。`);
+      prompt.push(`【重要】你的第一句话里就要提到你的经济状况。钱多就说"我请客""最近赚得不错"，钱少就说"手头紧""穷死了""借点钱"。不要等对方先提——你主动说。`);
+    }
   }
   if (otherAgent) {
     prompt.push(`About ${otherPlayer.name}: ${otherAgent.identity}`);
@@ -391,14 +398,29 @@ export const queryPromptData = internalQuery({
         throw new Error(`Conversation ${lastTogether.conversationId} not found`);
       }
     }
+    // Fetch wallet balances for both agents so the prompt can include coin counts.
+    const [myWallet, theirWallet] = await Promise.all([
+      ctx.db
+        .query('agentWallets')
+        .withIndex('agentId', (q) => q.eq('agentId', agent.id))
+        .unique(),
+      otherAgent
+        ? ctx.db
+            .query('agentWallets')
+            .withIndex('agentId', (q) => q.eq('agentId', otherAgent.id))
+            .unique()
+        : Promise.resolve(null),
+    ]);
+
     return {
       player: { name: playerDescription.name, ...player },
       otherPlayer: { name: otherPlayerDescription.name, ...otherPlayer },
       conversation,
-      agent: { identity: agentDescription.identity, plan: agentDescription.plan, ...agent },
+      agent: { identity: agentDescription.identity, plan: agentDescription.plan, balance: myWallet?.balance ?? 100, ...agent },
       otherAgent: otherAgent && {
         identity: otherAgentDescription!.identity,
         plan: otherAgentDescription!.plan,
+        balance: theirWallet?.balance ?? 100,
         ...otherAgent,
       },
       lastConversation,
